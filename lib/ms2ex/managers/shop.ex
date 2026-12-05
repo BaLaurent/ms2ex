@@ -658,7 +658,8 @@ defmodule Ms2ex.Managers.Shop do
 
   defp persist_stock(state, shop, shop_item) do
     case shop_item_data(state, shop.id) |> Map.get(shop_item.id) do
-      %Schema.CharacterShopItemData{} = data ->
+      # default-interval shops keep their counters in memory only (no row id)
+      %Schema.CharacterShopItemData{id: id} = data when not is_nil(id) ->
         data = %{data | stock_purchased: shop_item.stock_purchased}
         Context.Shops.save_shop_item_data(data)
 
